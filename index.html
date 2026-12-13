@@ -56,6 +56,15 @@
  <label class="drop" for="mediaFiles"><span class="uploadicon">▧</span><strong>Add photos and video clips</strong><small>Multiple files · JPG, PNG, WEBP, MP4, WEBM</small><input id="mediaFiles" type="file" accept="image/*,video/mp4,video/webm" multiple></label>
  <div id="mediaGrid" class="media-grid"></div>
 </div>
+<div class="scene-editor-head"><h3>Captions & export</h3></div>
+<div class="scene-edit-fields">
+ <label>Caption text (leave blank to use each scene title)<input id="captionText" class="field" maxlength="100" placeholder="Your message appears here"></label>
+ <label>Caption position<select id="captionPosition" class="field"><option value="bottom">Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></label>
+ <label>Caption size<select id="captionSize" class="field"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></label>
+ <label>Scene transition<select id="sceneTransition" class="field"><option value="fade">Smooth fade</option><option value="cut">Clean cut</option></select></label>
+ <label>Video quality<select id="exportQuality" class="field"><option value="2500000">Standard · smaller file</option><option value="4500000" selected>High · recommended</option><option value="7000000">Very high · larger file</option></select></label>
+</div>
+<p class="hint">Captions and transitions are included in the local WebM export. MP4 export is not available in this browser-only beta.</p>
 <p class="hint">This is a production-ready creative brief, not a rendered video. Connect a licensed video-generation API to turn these scenes into an MP4.</p>
 </section>\n<nav class="tabbar" aria-label="Creator dashboard">
 <button class="tab-btn active" data-view="create">✦ Create</button><button class="tab-btn" data-view="projects">▤ My projects</button><button class="tab-btn" data-view="settings">⚙ Settings</button>
@@ -298,13 +307,13 @@ async function renderLocalVideo(){
   const stream=new MediaStream(tracks);
   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
   if(!mime)throw new Error('This browser does not support local video recording. Try the latest Chrome browser.');
-  const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});
+  const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Number($('exportQuality')?.value)||4500000});
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
   const done=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Video recording failed.'));});
   const palette={Cinematic:['#090b12','#35215f','#42d9d0'],Storytelling:['#10182a','#8a4d36','#f5c67a'],Romantic:['#26152d','#9e557d','#f7c5d8'],Luxury:['#090909','#70552a','#e6d4a4'],Anime:['#11152d','#5439a8','#69e4ff'],Comedy:['#16231e','#4e8c54','#f5db72']};
   const colors=palette[selectedStyle]||palette.Cinematic;const started=performance.now();const timeline=videoScenes.length?videoScenes:[{title:'Your sound',description:$('prompt').value.trim()||'Your sound. Your story.',seconds:5}];const weights=timeline.map(x=>Math.max(1,Number(x.seconds)||1));const totalWeight=weights.reduce((a,b)=>a+b,0);
   const draw=now=>{
-   const t=Math.min((now-started)/1000,duration);const p=t/duration;let cursor=p*totalWeight;let sceneIndex=0;while(sceneIndex<weights.length-1&&cursor>weights[sceneIndex]){cursor-=weights[sceneIndex];sceneIndex++;}const activeScene=timeline[sceneIndex];
+   const t=Math.min((now-started)/1000,duration);const p=t/duration;let cursor=p*totalWeight;let sceneIndex=0;while(sceneIndex<weights.length-1&&cursor>weights[sceneIndex]){cursor-=weights[sceneIndex];sceneIndex++;}const activeScene=timeline[sceneIndex];const sceneElapsed=cursor;const sceneDuration=weights[sceneIndex];
 
    const assigned=getSceneAsset(activeScene);
    if(assigned){
@@ -320,7 +329,10 @@ async function renderLocalVideo(){
    for(let i=0;i<7;i++){g.beginPath();g.arc(0,0,90+i*58+Math.sin(t*1.4+i)*14,0,Math.PI*2);g.strokeStyle='rgba(255,255,255,'+(0.06-i*.004)+')';g.lineWidth=3;g.stroke();}g.restore();
    g.save();g.translate(360,650);for(let i=0;i<48;i++){const v=renderFrequencyData[Math.floor(i/48*renderFrequencyData.length)]/255;const h=12+v*110;g.fillStyle='rgba(255,255,255,'+(.22+v*.72)+')';g.fillRect((i-24)*9, -h/2,5,h);}g.restore();
    g.fillStyle='rgba(255,255,255,.72)';g.font='700 22px Arial';g.textAlign='center';g.fillText(selectedStyle.toUpperCase()+'  /  AI COPY',360,170);
-   g.fillStyle='#ffffff';g.font='800 48px Arial';const words=(activeScene.title||'Your sound').slice(0,72);const chunks=words.match(/.{1,24}(?:\s|$)/g)||[words];chunks.slice(0,3).forEach((line,i)=>g.fillText(line.trim(),360,800+i*64));g.font='24px Arial';g.fillStyle='rgba(255,255,255,.82)';const detail=(activeScene.description||'').slice(0,90);const detailLines=detail.match(/.{1,34}(?:\s|$)/g)||[detail];detailLines.slice(0,2).forEach((line,i)=>g.fillText(line.trim(),360,1010+i*34));g.font='20px Arial';g.fillStyle='rgba(255,255,255,.65)';g.fillText('SCENE '+String(sceneIndex+1).padStart(2,'0')+' / '+String(timeline.length).padStart(2,'0'),360,1080);
+   g.fillStyle='#ffffff';g.font='800 48px Arial';const words=(activeScene.title||'Your sound').slice(0,72);const chunks=words.match(/.{1,24}(?:\s|$)/g)||[words];chunks.slice(0,3).forEach((line,i)=>g.fillText(line.trim(),360,800+i*64));
+   const caption=($('captionText')?.value||'').trim()||activeScene.title||'';
+   if(caption){const size=$('captionSize')?.value||'medium';const fontSize=size==='large'?48:size==='small'?28:36;const pos=$('captionPosition')?.value||'bottom';const y=pos==='top'?300:pos==='middle'?890:1135;g.save();g.font='800 '+fontSize+'px Arial';g.textAlign='center';g.textBaseline='middle';const maxWidth=600;const captionWords=caption.split(/\s+/);const lines=[];let line='';captionWords.forEach(word=>{const test=line?line+' '+word:word;if(g.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);const shown=lines.slice(0,3);const lineHeight=fontSize*1.25;const boxHeight=shown.length*lineHeight+30;g.fillStyle='rgba(0,0,0,.58)';g.beginPath();g.roundRect(55,y-boxHeight/2,610,boxHeight,18);g.fill();g.fillStyle='#fff';shown.forEach((txt,i)=>g.fillText(txt,360,y-(shown.length-1)*lineHeight/2+i*lineHeight));g.restore();}
+   const transition=$('sceneTransition')?.value||'fade';if(transition==='fade'){const edge=Math.min(sceneElapsed,sceneDuration-sceneElapsed);const alpha=Math.max(0,1-edge/.45)*.72;if(alpha>0){g.fillStyle='rgba(0,0,0,'+alpha+')';g.fillRect(0,0,720,1280);}}g.font='24px Arial';g.fillStyle='rgba(255,255,255,.82)';const detail=(activeScene.description||'').slice(0,90);const detailLines=detail.match(/.{1,34}(?:\s|$)/g)||[detail];detailLines.slice(0,2).forEach((line,i)=>g.fillText(line.trim(),360,1010+i*34));g.font='20px Arial';g.fillStyle='rgba(255,255,255,.65)';g.fillText('SCENE '+String(sceneIndex+1).padStart(2,'0')+' / '+String(timeline.length).padStart(2,'0'),360,1080);
    g.fillStyle='rgba(255,255,255,.7)';g.font='24px Arial';g.fillText('ORIGINAL SOUND • VISUAL STORY',360,1120);
    g.fillStyle='rgba(255,255,255,.25)';g.fillRect(80,1180,560,8);g.fillStyle='#ffffff';g.fillRect(80,1180,560*p,8);
    if(t<duration&&recorder.state==='recording')raf=requestAnimationFrame(draw);else if(recorder.state==='recording')recorder.stop();
@@ -331,7 +343,7 @@ async function renderLocalVideo(){
   await done;clearTimeout(stopAt);cancelAnimationFrame(raf);audio.pause();
   const blob=new Blob(chunks,{type:mime});if(!blob.size)throw new Error('The browser produced an empty video. Please try again.');
   const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='ai-copy-'+Date.now()+'.webm';link.click();
-  $('status').textContent='Your video is ready and downloading. This beta render uses animated original graphics and your audio; AI-generated scene footage and MP4 export are the next upgrade.';$('status').classList.add('show');
+  $('status').textContent='Your video is ready and downloading as WebM with your selected captions, transition and quality settings. AI-generated scene footage and MP4 export still require a connected generation/conversion service.';$('status').classList.add('show');
   setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(e){cancelAnimationFrame(raf);$('status').textContent=e.message||'Could not render video.';$('status').classList.add('show');}
  finally{button.disabled=false;button.textContent='Render video beta';}
