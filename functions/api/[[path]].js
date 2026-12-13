@@ -111,6 +111,26 @@ export async function onRequest({ request, env }) {
         : json({ ok: false, user: null }, 401);
     }
 
+    const projectMatch = path.match(/^\/api\/projects\/([0-9a-f-]{36})$/i);
+    if (projectMatch && request.method === "PATCH") {
+      const auth = await requireUser(request, env);
+      if (auth.response) return auth.response;
+      const body = await readBody(request);
+      const title = String(body.title || "Untitled video").trim().slice(0, 100) || "Untitled video";
+      const style = String(body.style || "Cinematic").trim().slice(0, 40);
+      const prompt = String(body.prompt || "").trim().slice(0, 4000);
+      const audioName = String(body.audioName || "").trim().slice(0, 255) || null;
+      const result = await env.DB.prepare("UPDATE projects SET title=?,style=?,prompt=?,audio_name=?,updated_at=datetime('now') WHERE id=? AND user_id=?").bind(title, style, prompt, audioName, projectMatch[1], auth.user.id).run();
+      if (!result.meta?.changes) return json({ error: "Project not found." }, 404);
+      return json({ ok: true, project: { id: projectMatch[1], title, style, prompt, audio_name: audioName } });
+    }
+    if (projectMatch && request.method === "DELETE") {
+      const auth = await requireUser(request, env);
+      if (auth.response) return auth.response;
+      const result = await env.DB.prepare("DELETE FROM projects WHERE id=? AND user_id=?").bind(projectMatch[1], auth.user.id).run();
+      if (!result.meta?.changes) return json({ error: "Project not found." }, 404);
+      return json({ ok: true, deleted: projectMatch[1] });
+    }
     if (path === "/api/projects" && request.method === "GET") {
       const auth = await requireUser(request, env);
       if (auth.response) return auth.response;
