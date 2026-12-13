@@ -83,9 +83,9 @@ function paintSceneEditor(){
   const card=document.createElement('article');card.className='scene-edit-card';
   const top=document.createElement('div');top.className='scene-edit-top';const label=document.createElement('strong');label.textContent='SCENE '+String(index+1).padStart(2,'0');top.append(label);
   const fields=document.createElement('div');fields.className='scene-edit-fields';
-  const titleWrap=document.createElement('label');titleWrap.textContent='Scene title';const title=document.createElement('input');title.className='field';title.maxLength=70;title.value=scene.title;title.addEventListener('input',()=>{scene.title=title.value;});titleWrap.append(title);
-  const timeWrap=document.createElement('label');timeWrap.textContent='Timing (seconds)';const time=document.createElement('input');time.className='field';time.type='number';time.min='1';time.max='60';time.value=scene.seconds;time.addEventListener('change',()=>{scene.seconds=Math.max(1,Math.min(60,Number(time.value)||1));time.value=scene.seconds;});timeWrap.append(time);fields.append(titleWrap,timeWrap);
-  const descWrap=document.createElement('label');descWrap.textContent='Visual direction';const desc=document.createElement('textarea');desc.className='field';desc.maxLength=500;desc.value=scene.description;desc.addEventListener('input',()=>{scene.description=desc.value;});descWrap.append(desc);
+  const titleWrap=document.createElement('label');titleWrap.textContent='Scene title';const title=document.createElement('input');title.className='field';title.maxLength=70;title.value=scene.title;title.addEventListener('input',()=>{scene.title=title.value;refreshBlueprintPrompt();});titleWrap.append(title);
+  const timeWrap=document.createElement('label');timeWrap.textContent='Timing (seconds)';const time=document.createElement('input');time.className='field';time.type='number';time.min='1';time.max='60';time.value=scene.seconds;time.addEventListener('change',()=>{scene.seconds=Math.max(1,Math.min(60,Number(time.value)||1));time.value=scene.seconds;refreshBlueprintPrompt();});timeWrap.append(time);fields.append(titleWrap,timeWrap);
+  const descWrap=document.createElement('label');descWrap.textContent='Visual direction';const desc=document.createElement('textarea');desc.className='field';desc.maxLength=500;desc.value=scene.description;desc.addEventListener('input',()=>{scene.description=desc.value;refreshBlueprintPrompt();});descWrap.append(desc);
   card.append(top,fields,descWrap);
   if(videoScenes.length>1){const remove=document.createElement('button');remove.type='button';remove.textContent='Remove scene';remove.addEventListener('click',()=>{videoScenes.splice(index,1);paintSceneEditor();refreshBlueprintPrompt();});card.append(remove);}
   host.append(card);
@@ -111,7 +111,7 @@ function makeBlueprint(){
  $('storyboard').style.display='block';
  switchView('create');
  const full='Create an original 9:16 short-form video using the supplied authorized audio: '+name+'. Style: '+selectedStyle+'. Creative direction: '+brief+' '+scenePrompt()+' Keep visuals original, coherent, high quality, and synchronized to the audio beats. Do not imitate copyrighted characters or reuse third-party footage.';
- $('copyBlueprint').onclick=async()=>{try{await navigator.clipboard.writeText(full);$('copyBlueprint').textContent='Copied!';}catch(e){$('copyBlueprint').textContent='Select and copy from prompt field';}};
+ $('copyBlueprint').onclick=async()=>{try{await navigator.clipboard.writeText($('storyboard').dataset.prompt||full);$('copyBlueprint').textContent='Copied!';}catch(e){$('copyBlueprint').textContent='Select and copy from prompt field';}};
  $('storyboard').dataset.prompt=full;currentProjectId=null;$('saveProject').textContent='Save project';$('deleteCurrentProject').style.display='none';
 }
 $('generate').addEventListener('click',()=>{const status=$('status');status.classList.add('show');if(!$('audio').files.length){status.textContent='Please add an audio file first. Use a sound you have permission to use.';return;}makeBlueprint();status.textContent='Blueprint created. Your audio is previewed locally; actual AI video rendering still needs a connected generation provider.';});
