@@ -8,12 +8,12 @@
 <title>AI Copy — Sound to story</title>
 <style>
 :root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2c;--line:#252d40;--muted:#8d98ad;--text:#f5f7fb;--violet:#8b5cf6;--cyan:#42d9d0;--good:#6ee7b7}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#27204b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 30px}.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800;letter-spacing:-.7px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--violet),var(--cyan));display:grid;place-items:center;color:#080b13;font-weight:950}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:#c3cadd;font-size:12px}.hero{margin:8px 0 28px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-2.7px;margin:10px 0}.grad{background:linear-gradient(90deg,#b69cff,#62e8df);color:transparent;background-clip:text}.hero p{max-width:650px;color:var(--muted);font-size:16px}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:20px}.panel{background:linear-gradient(180deg,rgba(20,26,42,.96),rgba(14,18,29,.96));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 60px #0003}.panel h2{font-size:17px;margin:0 0 5px;letter-spacing:-.3px}.sub{font-size:13px;color:var(--muted);margin:0 0 18px}.step{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750;margin:22px 0 12px}.num{width:24px;height:24px;border-radius:8px;background:#292143;color:#c7b5ff;display:grid;place-items:center;font-size:12px}.drop{display:block;border:1px dashed #48516b;background:#0d111c;border-radius:16px;padding:20px;text-align:center;transition:.2s}.drop:hover{border-color:var(--cyan);background:#111827}.drop strong{display:block;margin:7px 0 3px}.drop small{color:var(--muted)}.drop input{display:none}.uploadicon{font-size:25px}.fileline{font-size:12px;color:var(--good);margin-top:8px;overflow-wrap:anywhere}.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.style{border:1px solid var(--line);background:#0d111b;color:#c8d0df;border-radius:12px;padding:11px 8px;font-size:12px}.style.active{border-color:#9b7bff;background:#241b3c;color:#fff;box-shadow:inset 0 0 0 1px #9b7bff}.field{width:100%;border:1px solid var(--line);border-radius:12px;background:#0b101a;color:var(--text);padding:12px;outline:none}.field:focus{border-color:#8b5cf6}textarea.field{resize:vertical;min-height:86px}.generate{width:100%;border:0;border-radius:13px;padding:14px;margin-top:18px;background:linear-gradient(100deg,#9b76ff,#45d9d0);color:#090b12;font-weight:850;letter-spacing:.1px}.generate:hover{filter:brightness(1.08)}.notice{border:1px solid #51442b;background:#211b11;color:#e9d4a3;padding:12px;border-radius:12px;font-size:12px;margin-top:14px}.preview{min-height:390px;border-radius:18px;border:1px solid var(--line);background:radial-gradient(circle at 50% 35%,#29234a,#121827 48%,#0a0e17);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;overflow:hidden}.previewinner{max-width:260px}.play{width:62px;height:62px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,#9b76ff,#45d9d0);display:grid;place-items:center;color:#090b12;font-size:23px}.preview h3{margin:0 0 6px}.preview p{margin:0;color:var(--muted);font-size:13px}.preview video,.preview img{max-width:100%;max-height:460px;border-radius:12px}.summary{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.summary span{color:var(--muted)}.rightpanel{display:flex;flex-direction:column;gap:16px}.hint{font-size:12px;color:var(--muted);margin-top:12px}.footer{padding:28px 0 8px;color:#69758b;font-size:12px;text-align:center}.status{display:none;margin-top:12px;border-radius:12px;padding:12px;background:#10221f;border:1px solid #245b50;color:#b5f5df;font-size:13px}.status.show{display:block}.scenegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.scene{border:1px solid var(--line);background:#0b101a;border-radius:14px;padding:14px}.scene strong{display:block;margin-bottom:6px}.scene p{font-size:13px;color:var(--muted);margin:0 0 8px}.scene small{color:var(--cyan)}@media(max-width:700px){.scenegrid{grid-template-columns:1fr}}@media(max-width:800px){.shell{padding:16px}.layout{grid-template-columns:1fr}.preview{min-height:300px}.top{padding-bottom:22px}.hero h1{letter-spacing:-1.7px}.rightpanel{display:grid;grid-template-columns:1fr}}@media(max-width:430px){.styles{grid-template-columns:repeat(2,1fr)}.panel{padding:17px}.pill{font-size:10px}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#27204b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 30px}.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800;letter-spacing:-.7px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--violet),var(--cyan));display:grid;place-items:center;color:#080b13;font-weight:950}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:#c3cadd;font-size:12px}.hero{margin:8px 0 28px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-2.7px;margin:10px 0}.grad{background:linear-gradient(90deg,#b69cff,#62e8df);color:transparent;background-clip:text}.hero p{max-width:650px;color:var(--muted);font-size:16px}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:20px}.panel{background:linear-gradient(180deg,rgba(20,26,42,.96),rgba(14,18,29,.96));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 60px #0003}.panel h2{font-size:17px;margin:0 0 5px;letter-spacing:-.3px}.sub{font-size:13px;color:var(--muted);margin:0 0 18px}.step{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750;margin:22px 0 12px}.num{width:24px;height:24px;border-radius:8px;background:#292143;color:#c7b5ff;display:grid;place-items:center;font-size:12px}.drop{display:block;border:1px dashed #48516b;background:#0d111c;border-radius:16px;padding:20px;text-align:center;transition:.2s}.drop:hover{border-color:var(--cyan);background:#111827}.drop strong{display:block;margin:7px 0 3px}.drop small{color:var(--muted)}.drop input{display:none}.uploadicon{font-size:25px}.fileline{font-size:12px;color:var(--good);margin-top:8px;overflow-wrap:anywhere}.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.style{border:1px solid var(--line);background:#0d111b;color:#c8d0df;border-radius:12px;padding:11px 8px;font-size:12px}.style.active{border-color:#9b7bff;background:#241b3c;color:#fff;box-shadow:inset 0 0 0 1px #9b7bff}.field{width:100%;border:1px solid var(--line);border-radius:12px;background:#0b101a;color:var(--text);padding:12px;outline:none}.field:focus{border-color:#8b5cf6}textarea.field{resize:vertical;min-height:86px}.generate{width:100%;border:0;border-radius:13px;padding:14px;margin-top:18px;background:linear-gradient(100deg,#9b76ff,#45d9d0);color:#090b12;font-weight:850;letter-spacing:.1px}.generate:hover{filter:brightness(1.08)}.notice{border:1px solid #51442b;background:#211b11;color:#e9d4a3;padding:12px;border-radius:12px;font-size:12px;margin-top:14px}.preview{min-height:390px;border-radius:18px;border:1px solid var(--line);background:radial-gradient(circle at 50% 35%,#29234a,#121827 48%,#0a0e17);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;overflow:hidden}.previewinner{max-width:260px}.play{width:62px;height:62px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,#9b76ff,#45d9d0);display:grid;place-items:center;color:#090b12;font-size:23px}.preview h3{margin:0 0 6px}.preview p{margin:0;color:var(--muted);font-size:13px}.preview video,.preview img{max-width:100%;max-height:460px;border-radius:12px}.summary{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.summary span{color:var(--muted)}.rightpanel{display:flex;flex-direction:column;gap:16px}.hint{font-size:12px;color:var(--muted);margin-top:12px}.footer{padding:28px 0 8px;color:#69758b;font-size:12px;text-align:center}.status{display:none;margin-top:12px;border-radius:12px;padding:12px;background:#10221f;border:1px solid #245b50;color:#b5f5df;font-size:13px}.status.show{display:block}.scenegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.scene{border:1px solid var(--line);background:#0b101a;border-radius:14px;padding:14px}.scene strong{display:block;margin-bottom:6px}.scene p{font-size:13px;color:var(--muted);margin:0 0 8px}.scene small{color:var(--cyan)}.topactions{display:flex;align-items:center;gap:10px}.accountbtn{border:1px solid #55467b;background:#211b35;color:#fff;border-radius:999px;padding:9px 14px;font-weight:700}.modal{display:none;position:fixed;inset:0;background:#03050bd9;z-index:20;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.authbox{width:min(100%,420px);background:#111522;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 80px #0009}.authbox input{margin:7px 0 12px}.authrow{display:flex;gap:8px;margin:14px 0}.authrow button{flex:1}.authmessage{font-size:12px;color:var(--cyan);min-height:18px}.closemodal{float:right;border:0;background:transparent;color:#aab4c8;font-size:22px}.savebtn{border:1px solid #4a6c66;background:#10221f;color:#b5f5df;border-radius:12px;padding:11px 13px;font-weight:700}@media(max-width:700px){.scenegrid{grid-template-columns:1fr}}@media(max-width:800px){.shell{padding:16px}.layout{grid-template-columns:1fr}.preview{min-height:300px}.top{padding-bottom:22px}.hero h1{letter-spacing:-1.7px}.rightpanel{display:grid;grid-template-columns:1fr}}@media(max-width:430px){.styles{grid-template-columns:repeat(2,1fr)}.panel{padding:17px}.pill{font-size:10px}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header class="top"><div class="brand"><div class="logo">A</div> AI COPY</div><div class="pill">CREATOR STUDIO · EARLY PREVIEW</div></header>
+<header class="top"><div class="brand"><div class="logo">A</div> AI COPY</div><div class="topactions"><div class="pill">CREATOR STUDIO · EARLY PREVIEW</div><button class="accountbtn" id="accountBtn">Sign in</button></div></header>
 <section class="hero"><div class="eyebrow">Your sound. Your visual story.</div><h1>Turn a sound into<br><span class="grad">something unforgettable.</span></h1><p>Bring an audio track you’re allowed to use. Shape a visual direction, then prepare an original short-form video for your social channels.</p></section>
 <main class="layout">
 <section class="panel">
@@ -37,10 +37,10 @@
 </main>
 
 <section class="panel storyboard" id="storyboard" style="margin-top:20px;display:none">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Your AI video blueprint</h2><p class="sub">A scene-by-scene creative plan based on your sound and direction.</p></div><button class="style" id="copyBlueprint">Copy video prompt</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Your AI video blueprint</h2><p class="sub">A scene-by-scene creative plan based on your sound and direction.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="style" id="copyBlueprint">Copy video prompt</button><button class="savebtn" id="saveProject">Save project</button></div></div>
 <div id="blueprintMeta" class="summary"></div><div id="sceneList" class="scenegrid"></div>
 <p class="hint">This is a production-ready creative brief, not a rendered video. Connect a licensed video-generation API to turn these scenes into an MP4.</p>
-</section>\n<footer class="footer">AI COPY · Create responsibly. Publish everywhere.</footer>
+</section>\n<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="AI Copy account"><div class="authbox"><button class="closemodal" id="closeAuth" aria-label="Close">×</button><h2 id="authTitle">Your AI Copy account</h2><p class="sub" id="authSub">Sign in to save your video projects.</p><div class="authrow"><button class="style active" id="loginTab">Sign in</button><button class="style" id="registerTab">Create account</button></div><label class="sub" for="authEmail">Email address</label><input class="field" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label class="sub" for="authPassword">Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="At least 10 characters"><button class="generate" id="authSubmit">Sign in</button><p class="authmessage" id="authMessage" role="status"></p><div id="signedInPanel" style="display:none"><p id="signedInEmail" class="sub"></p><button class="style" id="logoutBtn">Sign out</button></div></div></div><footer class="footer">AI COPY · Create responsibly. Publish everywhere.</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);let selectedStyle='Cinematic';let audioUrl=null;let visualUrl=null;
@@ -68,6 +68,69 @@ function makeBlueprint(){
  $('storyboard').dataset.prompt=full;
 }
 $('generate').addEventListener('click',()=>{const status=$('status');status.classList.add('show');if(!$('audio').files.length){status.textContent='Please add an audio file first. Use a sound you have permission to use.';return;}makeBlueprint();status.textContent='Blueprint created. Your audio is previewed locally; actual AI video rendering still needs a connected generation provider.';});
+
+
+let authMode='login';let authUser=null;
+function showAuth(){ $('authModal').classList.add('open'); }
+function hideAuth(){ $('authModal').classList.remove('open'); }
+function setAuth(user){
+ authUser=user;
+ $('accountBtn').textContent=user?'My account':'Sign in';
+ $('authTitle').textContent=user?'Account':'Your AI Copy account';
+ $('authSub').textContent=user?'You are signed in.':'Sign in to save your video projects.';
+ $('signedInPanel').style.display=user?'block':'none';
+ $('signedInEmail').textContent=user?user.email:'';
+ $('authEmail').style.display=user?'none':'block';
+ $('authPassword').style.display=user?'none':'block';
+ $('loginTab').style.display=user?'none':'block';
+ $('registerTab').style.display=user?'none':'block';
+ $('authSubmit').style.display=user?'none':'block';
+}
+function selectAuthMode(mode){
+ authMode=mode;
+ $('loginTab').classList.toggle('active',mode==='login');
+ $('registerTab').classList.toggle('active',mode==='register');
+ $('authSubmit').textContent=mode==='login'?'Sign in':'Create account';
+ $('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
+ $('authMessage').textContent=mode==='register'?'Use a password with at least 10 characters.':'';
+}
+$('accountBtn').addEventListener('click',showAuth);
+$('closeAuth').addEventListener('click',hideAuth);
+$('authModal').addEventListener('click',e=>{if(e.target===$('authModal'))hideAuth();});
+$('loginTab').addEventListener('click',()=>selectAuthMode('login'));
+$('registerTab').addEventListener('click',()=>selectAuthMode('register'));
+$('authSubmit').addEventListener('click',async()=>{
+ const email=$('authEmail').value.trim();const password=$('authPassword').value;
+ $('authMessage').textContent='Please wait…';
+ try{
+  const res=await fetch('/api/auth/'+(authMode==='login'?'login':'register'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||'Unable to continue.');
+  setAuth(data.user);
+  $('authMessage').textContent=data.notice||'You are signed in. Your projects can now be saved.';
+  if(data.user?.emailVerified===false && data.notice) $('authMessage').textContent=data.notice;
+ }catch(err){$('authMessage').textContent=err.message||'Connection problem. Try again.';}
+});
+$('logoutBtn').addEventListener('click',async()=>{
+ await fetch('/api/auth/logout',{method:'POST'});
+ setAuth(null);selectAuthMode('login');$('authMessage').textContent='You have signed out.';
+});
+async function checkSession(){
+ try{const r=await fetch('/api/auth/me');const d=await r.json();if(r.ok&&d.user)setAuth(d.user);}
+ catch(e){console.warn('Account status unavailable');}
+}
+$('saveProject').addEventListener('click',async()=>{
+ if(!authUser){showAuth();$('authMessage').textContent='Sign in or create an account before saving.';return;}
+ const audioName=$('audio').files[0]?.name||'';
+ const title=(audioName?audioName.replace(/\\.[^.]+$/,''):'Untitled video').slice(0,100);
+ $('saveProject').textContent='Saving…';
+ try{
+  const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,style:selectedStyle,prompt:$('storyboard').dataset.prompt||$('prompt').value,audioName})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save project.');
+  $('saveProject').textContent='Saved ✓';
+ }catch(err){$('saveProject').textContent='Save project';$('status').textContent=err.message;$('status').classList.add('show');}
+});
+checkSession();
 
 </script>
 </body></html>
