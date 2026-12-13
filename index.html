@@ -48,7 +48,7 @@
 </main>
 
 <section class="panel storyboard" id="storyboard" style="margin-top:20px;display:none">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Your AI video blueprint</h2><p class="sub">A scene-by-scene creative plan based on your sound and direction.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="style" id="copyBlueprint">Copy video prompt</button><button class="savebtn" id="saveProject">Save project</button><button class="style" id="deleteCurrentProject" style="display:none">Delete project</button></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Your AI video blueprint</h2><p class="sub">A scene-by-scene creative plan based on your sound and direction.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="style" id="copyBlueprint">Copy video prompt</button><button class="savebtn" id="saveProject">Save project</button><button class="generate" id="renderVideo" style="width:auto;margin:0;padding:11px 14px">Render video beta</button><button class="style" id="deleteCurrentProject" style="display:none">Delete project</button></div></div>
 <div id="blueprintMeta" class="summary"></div><div id="sceneList" class="scenegrid"></div>
 <p class="hint">This is a production-ready creative brief, not a rendered video. Connect a licensed video-generation API to turn these scenes into an MP4.</p>
 </section>\n<nav class="tabbar" aria-label="Creator dashboard">
@@ -228,6 +228,51 @@ $('forgotPassword').addEventListener('click',async()=>{
  try{const r=await fetch('/api/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not request reset.');$('authMessage').textContent=d.message||'If the account exists, a reset link will be sent.';}
  catch(e){$('authMessage').textContent=e.message||'Try again later.';}
 });
+async function renderLocalVideo(){
+ const audio=$('audioPlayer');const file=$('audio').files[0];
+ if(!file||!audio.src){$('status').textContent='Add an audio file before rendering.';$('status').classList.add('show');return;}
+ const button=$('renderVideo');button.disabled=true;button.textContent='Preparing render…';
+ let ctx=null;let recorder=null;let raf=0;
+ try{
+  const duration=Math.min(Number.isFinite(audio.duration)?audio.duration:30,60);
+  if(!duration||duration<0.5)throw new Error('The audio file could not be read. Play it once, then try again.');
+  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const g=canvas.getContext('2d');
+  const videoStream=canvas.captureStream(30);
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const source=ctx.createMediaElementSource(audio);const dest=ctx.createMediaStreamDestination();source.connect(dest);source.connect(ctx.destination);
+  const tracks=[...videoStream.getVideoTracks(),...dest.stream.getAudioTracks()];
+  const stream=new MediaStream(tracks);
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime)throw new Error('This browser does not support local video recording. Try the latest Chrome browser.');
+  const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const done=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Video recording failed.'));});
+  const prompt=$('prompt').value.trim()||'Your sound. Your story.';const words=prompt.replace(/\s+/g,' ').slice(0,100);
+  const palette={Cinematic:['#090b12','#35215f','#42d9d0'],Storytelling:['#10182a','#8a4d36','#f5c67a'],Romantic:['#26152d','#9e557d','#f7c5d8'],Luxury:['#090909','#70552a','#e6d4a4'],Anime:['#11152d','#5439a8','#69e4ff'],Comedy:['#16231e','#4e8c54','#f5db72']};
+  const colors=palette[selectedStyle]||palette.Cinematic;const started=performance.now();
+  const draw=now=>{
+   const t=Math.min((now-started)/1000,duration);const p=t/duration;
+   const grad=g.createLinearGradient(0,0,720,1280);grad.addColorStop(0,colors[0]);grad.addColorStop(.55,colors[1]);grad.addColorStop(1,colors[2]);g.fillStyle=grad;g.fillRect(0,0,720,1280);
+   const pulse=1+Math.sin(t*2.1)*.035;g.save();g.translate(360,480);g.scale(pulse,pulse);
+   for(let i=0;i<7;i++){g.beginPath();g.arc(0,0,90+i*58+Math.sin(t*1.4+i)*14,0,Math.PI*2);g.strokeStyle='rgba(255,255,255,'+(0.06-i*.004)+')';g.lineWidth=3;g.stroke();}g.restore();
+   g.fillStyle='rgba(255,255,255,.72)';g.font='700 22px Arial';g.textAlign='center';g.fillText(selectedStyle.toUpperCase()+'  /  AI COPY',360,170);
+   g.fillStyle='#ffffff';g.font='800 48px Arial';const chunks=words.match(/.{1,24}(?:\s|$)/g)||[words];chunks.slice(0,4).forEach((line,i)=>g.fillText(line.trim(),360,800+i*64));
+   g.fillStyle='rgba(255,255,255,.7)';g.font='24px Arial';g.fillText('ORIGINAL SOUND • VISUAL STORY',360,1120);
+   g.fillStyle='rgba(255,255,255,.25)';g.fillRect(80,1180,560,8);g.fillStyle='#ffffff';g.fillRect(80,1180,560*p,8);
+   if(t<duration&&recorder.state==='recording')raf=requestAnimationFrame(draw);else if(recorder.state==='recording')recorder.stop();
+   $('status').textContent='Rendering locally… '+Math.round(p*100)+'%';
+  };
+  recorder.start(250);await ctx.resume();audio.currentTime=0;await audio.play();raf=requestAnimationFrame(draw);
+  const stopAt=setTimeout(()=>{if(recorder.state==='recording')recorder.stop();},duration*1000+1000);
+  await done;clearTimeout(stopAt);cancelAnimationFrame(raf);audio.pause();
+  const blob=new Blob(chunks,{type:mime});if(!blob.size)throw new Error('The browser produced an empty video. Please try again.');
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='ai-copy-'+Date.now()+'.webm';link.click();
+  $('status').textContent='Your video is ready and downloading. This beta render uses animated original graphics and your audio; AI-generated scene footage and MP4 export are the next upgrade.';$('status').classList.add('show');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){cancelAnimationFrame(raf);$('status').textContent=e.message||'Could not render video.';$('status').classList.add('show');}
+ finally{button.disabled=false;button.textContent='Render video beta';if(ctx)await ctx.close().catch(()=>{});}
+}
+$('renderVideo').addEventListener('click',renderLocalVideo);
 async function handleAccountLink(){
  const token=new URLSearchParams(location.search).get('token');
  if(!token)return;
