@@ -91,10 +91,12 @@ export async function onRequest({ request, env }) {
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().replace("T", " ").slice(0, 19);
       await env.DB.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)")
         .bind(await digest(token), id, expiresAt).run();
+      let emailSent = false;
+      try { emailSent = await createAuthToken(env, request, { id, email }, "verify"); } catch {}
       return json({
         ok: true,
         user: { id, email, emailVerified: false },
-        notice: "Account created. Email verification can be sent once the email provider is configured."
+        notice: emailSent ? "Account created. Check your inbox to verify your email." : "Account created. Email delivery is not configured yet; verification link could not be sent."
       }, 201, { "Set-Cookie": sessionCookie(token, 7 * 24 * 60 * 60) });
     }
 
