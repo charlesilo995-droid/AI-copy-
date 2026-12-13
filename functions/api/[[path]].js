@@ -43,7 +43,7 @@ async function requireUser(request, env) {
 export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: "Database binding DB is not configured." }, 503);
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  const path = url.pathname.replace(/\/+$/, "") || "/";
   try {
     if (path === "/api/health" && request.method === "GET") {
       await env.DB.prepare("SELECT 1 AS ok").first();
