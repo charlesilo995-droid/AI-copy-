@@ -37,7 +37,7 @@
 </main>
 
 <section class="panel storyboard" id="storyboard" style="margin-top:20px;display:none">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Your AI video blueprint</h2><p class="sub">A scene-by-scene creative plan based on your sound and direction.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="style" id="copyBlueprint">Copy video prompt</button><button class="savebtn" id="saveProject">Save project</button></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Your AI video blueprint</h2><p class="sub">A scene-by-scene creative plan based on your sound and direction.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="style" id="copyBlueprint">Copy video prompt</button><button class="savebtn" id="saveProject">Save project</button><button class="style" id="deleteCurrentProject" style="display:none">Delete project</button></div></div>
 <div id="blueprintMeta" class="summary"></div><div id="sceneList" class="scenegrid"></div>
 <p class="hint">This is a production-ready creative brief, not a rendered video. Connect a licensed video-generation API to turn these scenes into an MP4.</p>
 </section>\n<section class="panel library" id="projectLibrary">
@@ -48,7 +48,7 @@
 <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="AI Copy account"><div class="authbox"><button class="closemodal" id="closeAuth" aria-label="Close">×</button><h2 id="authTitle">Your AI Copy account</h2><p class="sub" id="authSub">Sign in to save your video projects.</p><div class="authrow"><button class="style active" id="loginTab">Sign in</button><button class="style" id="registerTab">Create account</button></div><label class="sub" for="authEmail">Email address</label><input class="field" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label class="sub" for="authPassword">Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="At least 10 characters"><button class="generate" id="authSubmit">Sign in</button><p class="authmessage" id="authMessage" role="status"></p><div id="signedInPanel" style="display:none"><p id="signedInEmail" class="sub"></p><button class="style" id="logoutBtn">Sign out</button></div></div></div><footer class="footer">AI COPY · Create responsibly. Publish everywhere.</footer>
 </div>
 <script>
-const $=id=>document.getElementById(id);let selectedStyle='Cinematic';let audioUrl=null;let visualUrl=null;
+const $=id=>document.getElementById(id);let selectedStyle='Cinematic';let audioUrl=null;let visualUrl=null;let currentProjectId=null;
 $('styles').addEventListener('click',e=>{const b=e.target.closest('button[data-style]');if(!b)return;document.querySelectorAll('.style').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedStyle=b.dataset.style;});
 $('audio').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);$('audioName').textContent='✓ '+f.name;$('audioPlayer').src=audioUrl;$('audioPlayer').style.display='block';});
 $('visual').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(visualUrl)URL.revokeObjectURL(visualUrl);visualUrl=URL.createObjectURL(f);$('visualName').textContent='✓ '+f.name;const url=visualUrl;const node=f.type.startsWith('video/')?Object.assign(document.createElement('video'),{src:url,controls:true,playsInline:true}):Object.assign(document.createElement('img'),{src:url,alt:'Uploaded visual reference'});$('preview').replaceChildren(node);});
@@ -70,7 +70,7 @@ function makeBlueprint(){
  $('storyboard').style.display='block';
  const full='Create an original 9:16 short-form video using the supplied authorized audio: '+name+'. Style: '+selectedStyle+'. Creative direction: '+brief+' Scene 1: '+scenes[0][1]+' Scene 2: '+scenes[1][1]+' Scene 3: '+scenes[2][1]+' Keep visuals original, coherent, high quality, and synchronized to the audio beats. Do not imitate copyrighted characters or reuse third-party footage.';
  $('copyBlueprint').onclick=async()=>{try{await navigator.clipboard.writeText(full);$('copyBlueprint').textContent='Copied!';}catch(e){$('copyBlueprint').textContent='Select and copy from prompt field';}};
- $('storyboard').dataset.prompt=full;
+ $('storyboard').dataset.prompt=full;currentProjectId=null;$('saveProject').textContent='Save project';$('deleteCurrentProject').style.display='none';
 }
 $('generate').addEventListener('click',()=>{const status=$('status');status.classList.add('show');if(!$('audio').files.length){status.textContent='Please add an audio file first. Use a sound you have permission to use.';return;}makeBlueprint();status.textContent='Blueprint created. Your audio is previewed locally; actual AI video rendering still needs a connected generation provider.';});
 
@@ -130,9 +130,9 @@ function renderProjects(projects){
   const title=document.createElement('h3');title.textContent=project.title||'Untitled video';
   const meta=document.createElement('p');meta.textContent=(project.style||'Cinematic')+' · '+(project.audio_name||'No audio filename')+' · '+(project.status||'draft');
   info.append(title,meta);
-  const load=document.createElement('button');load.type='button';load.textContent='Open prompt';
+  const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='7px';const load=document.createElement('button');load.type='button';load.textContent='Open';const del=document.createElement('button');del.type='button';del.textContent='Delete';del.style.borderColor='#75434b';del.style.background='#2a171d';
   load.addEventListener('click',()=>{
-   $('prompt').value=project.prompt||'';
+   currentProjectId=project.id;$('saveProject').textContent='Save changes';$('deleteCurrentProject').style.display='inline-block';$('prompt').value=project.prompt||'';
    selectedStyle=project.style||'Cinematic';
    document.querySelectorAll('#styles button[data-style]').forEach(b=>b.classList.toggle('active',b.dataset.style===selectedStyle));
    $('storyboard').dataset.prompt=project.prompt||'';
@@ -143,7 +143,7 @@ function renderProjects(projects){
    scene.append(label,body);$('sceneList').replaceChildren(scene);$('storyboard').style.display='block';
    $('storyboard').scrollIntoView({behavior:'smooth',block:'start'});
   });
-  card.append(info,load);list.append(card);
+  del.addEventListener('click',async()=>{if(!confirm('Delete this saved project permanently?'))return;del.disabled=true;try{const response=await fetch('/api/projects/'+encodeURIComponent(project.id),{method:'DELETE'});const result=await response.json();if(!response.ok)throw new Error(result.error||'Delete failed');if(currentProjectId===project.id){currentProjectId=null;$('deleteCurrentProject').style.display='none';$('saveProject').textContent='Save project';}$('libraryStatus').textContent='Project deleted.';loadProjects();}catch(err){del.disabled=false;$('libraryStatus').textContent=err.message;}});actions.append(load,del);card.append(info,actions);list.append(card);
  });
 }
 async function loadProjects(){
@@ -164,12 +164,14 @@ $('saveProject').addEventListener('click',async()=>{
  if(!authUser){showAuth();$('authMessage').textContent='Sign in or create an account before saving.';return;}
  const audioName=$('audio').files[0]?.name||'';
  const title=(audioName?audioName.replace(/\\.[^.]+$/,''):'Untitled video').slice(0,100);
- $('saveProject').textContent='Saving…';
+ const payload={title,style:selectedStyle,prompt:$('storyboard').dataset.prompt||$('prompt').value,audioName};
+ const editing=Boolean(currentProjectId);$('saveProject').textContent=editing?'Saving changes…':'Saving…';
  try{
-  const r=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,style:selectedStyle,prompt:$('storyboard').dataset.prompt||$('prompt').value,audioName})});
+  const r=await fetch(editing?'/api/projects/'+encodeURIComponent(currentProjectId):'/api/projects',{method:editing?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save project.');
-  $('saveProject').textContent='Saved ✓';loadProjects();
- }catch(err){$('saveProject').textContent='Save project';$('status').textContent=err.message;$('status').classList.add('show');}
+  if(d.project?.id)currentProjectId=d.project.id;
+  $('saveProject').textContent='Saved ✓';$('deleteCurrentProject').style.display='inline-block';loadProjects();
+ }catch(err){$('saveProject').textContent=editing?'Save changes':'Save project';$('status').textContent=err.message;$('status').classList.add('show');}
 });
 checkSession();
 
