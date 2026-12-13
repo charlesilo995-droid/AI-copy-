@@ -20,7 +20,8 @@
 .setting-tile{padding:15px;border:1px solid var(--line);border-radius:14px;background:#0b101a}
 .setting-tile strong{display:block;margin-bottom:5px}
 @media(max-width:520px){.settings-grid{grid-template-columns:1fr}}@media(max-width:700px){.scenegrid{grid-template-columns:1fr}}@media(max-width:800px){.shell{padding:16px}.layout{grid-template-columns:1fr}.preview{min-height:300px}.top{padding-bottom:22px}.hero h1{letter-spacing:-1.7px}.rightpanel{display:grid;grid-template-columns:1fr}}@media(max-width:430px){.styles{grid-template-columns:repeat(2,1fr)}.panel{padding:17px}.pill{font-size:10px}}
-.scene-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}.scene-editor-head h3{margin:0}.scene-editor{display:grid;gap:12px}.scene-edit-card{border:1px solid var(--line);background:#0b101a;border-radius:14px;padding:14px;display:grid;gap:9px}.scene-edit-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.scene-edit-top strong{font-size:13px;color:var(--cyan)}.scene-edit-card label{font-size:12px;color:var(--muted)}.scene-edit-card input,.scene-edit-card textarea{width:100%;margin-top:5px}.scene-edit-card textarea{min-height:78px;resize:vertical}.scene-edit-card .scene-edit-fields{display:grid;grid-template-columns:1fr 110px;gap:10px}.scene-edit-card button{justify-self:end;border:1px solid #69434b;background:#26151b;color:#ffc4ce;border-radius:9px;padding:7px 10px;font-size:12px}.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin-top:12px}.media-thumb{border:1px solid var(--line);background:#0b101a;border-radius:12px;padding:7px;min-width:0}.media-thumb img,.media-thumb video{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#05070c}.media-thumb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);margin-top:5px}.scene-media-select{width:100%;margin-top:8px}.media-thumb button{width:100%;margin-top:6px;border:1px solid #55467b;background:#211b35;color:#fff;border-radius:8px;padding:6px;font-size:11px}@media(max-width:520px){.scene-edit-card .scene-edit-fields{grid-template-columns:1fr}}</style>
+.scene-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}.scene-editor-head h3{margin:0}.scene-editor{display:grid;gap:12px}.scene-edit-card{border:1px solid var(--line);background:#0b101a;border-radius:14px;padding:14px;display:grid;gap:9px}.scene-edit-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.scene-edit-top strong{font-size:13px;color:var(--cyan)}.scene-edit-card label{font-size:12px;color:var(--muted)}.scene-edit-card input,.scene-edit-card textarea{width:100%;margin-top:5px}.scene-edit-card textarea{min-height:78px;resize:vertical}.scene-edit-card .scene-edit-fields{display:grid;grid-template-columns:1fr 110px;gap:10px}.scene-edit-card button{justify-self:end;border:1px solid #69434b;background:#26151b;color:#ffc4ce;border-radius:9px;padding:7px 10px;font-size:12px}.preview-panel canvas{max-height:70vh}.preview-panel input[type=range]{accent-color:var(--accent)}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin-top:12px}.media-thumb{border:1px solid var(--line);background:#0b101a;border-radius:12px;padding:7px;min-width:0}.media-thumb img,.media-thumb video{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#05070c}.media-thumb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);margin-top:5px}.scene-media-select{width:100%;margin-top:8px}.media-thumb button{width:100%;margin-top:6px;border:1px solid #55467b;background:#211b35;color:#fff;border-radius:8px;padding:6px;font-size:11px}@media(max-width:520px){.scene-edit-card .scene-edit-fields{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <div class="shell">
@@ -49,7 +50,20 @@
 
 <section class="panel storyboard" id="storyboard" style="margin-top:20px;display:none">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Your AI video blueprint</h2><p class="sub">A scene-by-scene creative plan based on your sound and direction.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="style" id="copyBlueprint">Copy video prompt</button><button class="savebtn" id="saveProject">Save project</button><button class="generate" id="renderVideo" style="width:auto;margin:0;padding:11px 14px">Render video beta</button><button class="style" id="deleteCurrentProject" style="display:none">Delete project</button></div></div>
-<div id="blueprintMeta" class="summary"></div><div id="sceneList" class="scenegrid"></div><div class="scene-editor-head"><h3>Scene editor</h3><button class="style" id="addScene" type="button">＋ Add scene</button></div><p class="hint">Edit each scene title, timing and visual direction. Scene timings are proportionally fitted to your sound.</p><div id="sceneEditor" class="scene-editor"></div>
+<div id="blueprintMeta" class="summary"></div>
+<div class="preview-panel" style="margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)">
+ <div class="scene-editor-head" style="margin-top:0"><h3>Video preview</h3><span class="pill" id="previewSceneLabel">Scene 01</span></div>
+ <div style="display:flex;justify-content:center;background:#05070c;border-radius:12px;overflow:hidden">
+  <canvas id="previewCanvas" width="360" height="640" style="display:block;width:min(100%,270px);height:auto;aspect-ratio:9/16"></canvas>
+ </div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px">
+  <button class="generate" id="previewPlay" type="button" style="width:auto;margin:0;padding:10px 16px">▶ Play preview</button>
+  <button class="style" id="previewStart" type="button">↺ Start</button>
+  <span id="previewClock" class="hint" style="margin:0">00:00 / 00:00</span>
+ </div>
+ <input id="previewSeek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek video preview" style="width:100%;margin-top:12px">
+ <p class="hint" style="margin-bottom:0">Preview follows your audio and scene timings. Use the timeline slider to jump to any point before exporting.</p>
+</div><div id="sceneList" class="scenegrid"></div><div class="scene-editor-head"><h3>Scene editor</h3><button class="style" id="addScene" type="button">＋ Add scene</button></div><p class="hint">Edit each scene title, timing and visual direction. Scene timings are proportionally fitted to your sound.</p><div id="sceneEditor" class="scene-editor"></div>
 <div class="media-library" style="margin-top:20px;border-top:1px solid var(--line);padding-top:18px">
  <div class="scene-editor-head" style="margin-top:0"><h3>Visual media library</h3><span class="pill" id="mediaCount">0 assets</span></div>
  <p class="hint">Upload several photos or short video clips, then assign one to each scene. Files stay on this device/browser for now.</p>
@@ -349,6 +363,31 @@ async function renderLocalVideo(){
  finally{button.disabled=false;button.textContent='Render video beta';}
 }
 $('renderVideo').addEventListener('click',renderLocalVideo);
+let previewFrame=0,previewPlaying=false;
+function previewDuration(){const a=$('audioPlayer');return Math.min(Number.isFinite(a.duration)&&a.duration>0?a.duration:30,60);}
+function previewTimeline(){const list=videoScenes.length?videoScenes:[{title:'Your sound',description:$('prompt').value||'Your story',seconds:5}];const weights=list.map(x=>Math.max(1,Number(x.seconds)||1));const sum=weights.reduce((a,b)=>a+b,0);return {list,weights,sum};}
+function drawPreview(){
+ const canvas=$('previewCanvas'),g=canvas.getContext('2d'),audio=$('audioPlayer'),duration=previewDuration(),time=Math.min(audio.currentTime||0,duration),data=previewTimeline();
+ let cursor=(time/Math.max(.1,duration))*data.sum,index=0;
+ while(index<data.weights.length-1&&cursor>=data.weights[index]){cursor-=data.weights[index];index++;}
+ const scene=data.list[index],asset=getSceneAsset(scene),palette={Cinematic:['#090b12','#35215f','#42d9d0'],Storytelling:['#10182a','#8a4d36','#f5c67a'],Romantic:['#26152d','#9e557d','#f7c5d8'],Luxury:['#090909','#70552a','#e6d4a4'],Anime:['#11152d','#5439a8','#69e4ff'],Comedy:['#16231e','#4e8c54','#f5db72']},colors=palette[selectedStyle]||palette.Cinematic;
+ if(asset){let source=asset.renderNode;if(!source){source=asset.type.startsWith('video/')?document.createElement('video'):new Image();source.src=asset.url;if(source.tagName==='VIDEO'){source.muted=true;source.loop=true;source.playsInline=true;source.preload='auto';}asset.renderNode=source;}
+  if(source.tagName==='IMG'&&source.complete&&source.naturalWidth||source.tagName==='VIDEO'&&source.readyState>=2){const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight,scale=Math.max(canvas.width/w,canvas.height/h),dw=w*scale,dh=h*scale;g.drawImage(source,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);}else{g.fillStyle=colors[0];g.fillRect(0,0,canvas.width,canvas.height);}
+ }else{const grad=g.createLinearGradient(0,0,canvas.width,canvas.height);grad.addColorStop(0,colors[0]);grad.addColorStop(.55,colors[1]);grad.addColorStop(1,colors[2]);g.fillStyle=grad;g.fillRect(0,0,canvas.width,canvas.height);}
+ g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,canvas.width,canvas.height);
+ const title=scene.title||'Your sound';g.textAlign='center';g.fillStyle='#fff';g.font='bold 27px Arial';g.fillText(title.slice(0,30),canvas.width/2,canvas.height*.64);
+ const caption=($('captionText')?.value||'').trim()||title;const size=$('captionSize')?.value||'medium';g.font='bold '+(size==='large'?26:size==='small'?15:20)+'px Arial';const y=($('captionPosition')?.value||'bottom')==='top'?canvas.height*.2:($('captionPosition')?.value||'bottom')==='middle'?canvas.height*.76:canvas.height*.9;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(18,y-28,canvas.width-36,56);g.fillStyle='#fff';g.fillText(caption.slice(0,38),canvas.width/2,y+7);
+ $('previewSceneLabel').textContent='Scene '+String(index+1).padStart(2,'0')+' / '+String(data.list.length).padStart(2,'0');
+ const fmt=n=>{const m=Math.floor(n/60),sec=Math.floor(n%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');};
+ $('previewClock').textContent=fmt(time)+' / '+fmt(duration);$('previewSeek').value=duration?time/duration*100:0;
+}
+function previewTick(){if(!previewPlaying)return;drawPreview();if($('audioPlayer').paused){previewPlaying=false;$('previewPlay').textContent='▶ Play preview';return;}previewFrame=requestAnimationFrame(previewTick);}
+$('previewPlay').addEventListener('click',async()=>{const audio=$('audioPlayer');if(!audio.src){$('status').textContent='Upload an audio file first to preview the video.';$('status').classList.add('show');return;}if(previewPlaying){audio.pause();previewPlaying=false;cancelAnimationFrame(previewFrame);$('previewPlay').textContent='▶ Play preview';drawPreview();return;}if(audio.ended||audio.currentTime>=previewDuration())audio.currentTime=0;try{await audio.play();previewPlaying=true;$('previewPlay').textContent='Ⅱ Pause preview';previewTick();}catch{$('status').textContent='Could not play the audio preview. Tap the audio player once, then try again.';$('status').classList.add('show');}});
+$('previewStart').addEventListener('click',()=>{$('audioPlayer').currentTime=0;drawPreview();});
+$('previewSeek').addEventListener('input',e=>{const a=$('audioPlayer');a.currentTime=(Number(e.target.value)/100)*previewDuration();drawPreview();});
+$('audioPlayer').addEventListener('timeupdate',()=>{if(!previewPlaying)drawPreview();});
+$('audioPlayer').addEventListener('ended',()=>{previewPlaying=false;cancelAnimationFrame(previewFrame);$('previewPlay').textContent='▶ Play preview';drawPreview();});
+
 async function handleAccountLink(){
  const token=new URLSearchParams(location.search).get('token');
  if(!token)return;
