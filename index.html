@@ -67,7 +67,7 @@
 <div class="setting-tile"><strong>Security</strong><span class="sub">Passwords are hashed on the server. Email verification and password recovery are not connected yet.</span></div>
 <div class="setting-tile"><strong>Media & generation</strong><span class="sub">Media stays in this browser session. Cloud storage and AI video rendering are not connected yet.</span></div>
 </div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px"><button class="accountbtn" id="settingsAccountAction">Sign in / Create account</button><button class="style" id="settingsLogout" style="display:none">Sign out</button></div></section>
-<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="AI Copy account"><div class="authbox"><button class="closemodal" id="closeAuth" aria-label="Close">×</button><h2 id="authTitle">Your AI Copy account</h2><p class="sub" id="authSub">Sign in to save your video projects.</p><div class="authrow"><button class="style active" id="loginTab">Sign in</button><button class="style" id="registerTab">Create account</button></div><label class="sub" for="authEmail">Email address</label><input class="field" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label class="sub" for="authPassword">Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="At least 10 characters"><button class="generate" id="authSubmit">Sign in</button><p class="authmessage" id="authMessage" role="status"></p><div id="signedInPanel" style="display:none"><p id="signedInEmail" class="sub"></p><button class="style" id="logoutBtn">Sign out</button></div></div></div><footer class="footer">AI COPY · Create responsibly. Publish everywhere.</footer>
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="AI Copy account"><div class="authbox"><button class="closemodal" id="closeAuth" aria-label="Close">×</button><h2 id="authTitle">Your AI Copy account</h2><p class="sub" id="authSub">Sign in to save your video projects.</p><div class="authrow"><button class="style active" id="loginTab">Sign in</button><button class="style" id="registerTab">Create account</button></div><label class="sub" for="authEmail">Email address</label><input class="field" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label class="sub" for="authPassword">Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="At least 10 characters"><button class="generate" id="authSubmit">Sign in</button><button class="style" id="forgotPassword" type="button" style="width:100%;margin-top:8px">Forgot password?</button><p class="authmessage" id="authMessage" role="status"></p><div id="signedInPanel" style="display:none"><p id="signedInEmail" class="sub"></p><button class="style" id="logoutBtn">Sign out</button></div></div></div><footer class="footer">AI COPY · Create responsibly. Publish everywhere.</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);let selectedStyle='Cinematic';let audioUrl=null;let visualUrl=null;let currentProjectId=null;
@@ -219,6 +219,34 @@ $('saveProject').addEventListener('click',async()=>{
   $('saveProject').textContent='Saved ✓';$('deleteCurrentProject').style.display='inline-block';loadProjects();
  }catch(err){$('saveProject').textContent=editing?'Save changes':'Save project';$('status').textContent=err.message;$('status').classList.add('show');}
 });
+$('forgotPassword').addEventListener('click',async()=>{
+ const email=$('authEmail').value.trim();
+ if(!email){$('authMessage').textContent='Enter your account email first.';return;}
+ $('authMessage').textContent='Requesting password reset…';
+ try{const r=await fetch('/api/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not request reset.');$('authMessage').textContent=d.message||'If the account exists, a reset link will be sent.';}
+ catch(e){$('authMessage').textContent=e.message||'Try again later.';}
+});
+async function handleAccountLink(){
+ const token=new URLSearchParams(location.search).get('token');
+ if(!token)return;
+ if(location.pathname==='/verify-email'){
+  const box=document.createElement('section');box.className='panel';box.style.maxWidth='520px';box.style.margin='30px auto';box.innerHTML='<h2>Verify your email</h2><p class="sub">Checking your secure verification link…</p>';$('storyboard').after(box);
+  try{const r=await fetch('/api/auth/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});const d=await r.json();box.querySelector('p').textContent=d.message||d.error||'Verification complete.';}
+  catch{box.querySelector('p').textContent='Could not verify this link. Please try again.';}
+  box.scrollIntoView({behavior:'smooth'});
+ }
+ if(location.pathname==='/reset-password'){
+  const box=document.createElement('section');box.className='panel';box.style.maxWidth='520px';box.style.margin='30px auto';
+  const heading=document.createElement('h2');heading.textContent='Choose a new password';
+  const help=document.createElement('p');help.className='sub';help.textContent='Use at least 10 characters. This link can only be used once.';
+  const input=document.createElement('input');input.className='field';input.type='password';input.autocomplete='new-password';input.placeholder='New password (10–128 characters)';
+  const submit=document.createElement('button');submit.className='generate';submit.textContent='Update password';
+  const status=document.createElement('p');status.className='authmessage';box.append(heading,help,input,submit,status);$('storyboard').after(box);
+  submit.addEventListener('click',async()=>{submit.disabled=true;status.textContent='Updating password…';try{const r=await fetch('/api/auth/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not reset password.');status.textContent=d.message||'Password updated.';input.value='';history.replaceState({},'', '/');}catch(e){status.textContent=e.message||'Reset failed.';}finally{submit.disabled=false;}});
+  box.scrollIntoView({behavior:'smooth'});
+ }
+}
+handleAccountLink();
 checkSession();
 
 </script>
