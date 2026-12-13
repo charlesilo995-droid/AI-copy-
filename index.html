@@ -20,7 +20,7 @@
 .setting-tile{padding:15px;border:1px solid var(--line);border-radius:14px;background:#0b101a}
 .setting-tile strong{display:block;margin-bottom:5px}
 @media(max-width:520px){.settings-grid{grid-template-columns:1fr}}@media(max-width:700px){.scenegrid{grid-template-columns:1fr}}@media(max-width:800px){.shell{padding:16px}.layout{grid-template-columns:1fr}.preview{min-height:300px}.top{padding-bottom:22px}.hero h1{letter-spacing:-1.7px}.rightpanel{display:grid;grid-template-columns:1fr}}@media(max-width:430px){.styles{grid-template-columns:repeat(2,1fr)}.panel{padding:17px}.pill{font-size:10px}}
-</style>
+.scene-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}.scene-editor-head h3{margin:0}.scene-editor{display:grid;gap:12px}.scene-edit-card{border:1px solid var(--line);background:#0b101a;border-radius:14px;padding:14px;display:grid;gap:9px}.scene-edit-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.scene-edit-top strong{font-size:13px;color:var(--cyan)}.scene-edit-card label{font-size:12px;color:var(--muted)}.scene-edit-card input,.scene-edit-card textarea{width:100%;margin-top:5px}.scene-edit-card textarea{min-height:78px;resize:vertical}.scene-edit-card .scene-edit-fields{display:grid;grid-template-columns:1fr 110px;gap:10px}.scene-edit-card button{justify-self:end;border:1px solid #69434b;background:#26151b;color:#ffc4ce;border-radius:9px;padding:7px 10px;font-size:12px}@media(max-width:520px){.scene-edit-card .scene-edit-fields{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <div class="shell">
@@ -49,7 +49,7 @@
 
 <section class="panel storyboard" id="storyboard" style="margin-top:20px;display:none">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Your AI video blueprint</h2><p class="sub">A scene-by-scene creative plan based on your sound and direction.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="style" id="copyBlueprint">Copy video prompt</button><button class="savebtn" id="saveProject">Save project</button><button class="generate" id="renderVideo" style="width:auto;margin:0;padding:11px 14px">Render video beta</button><button class="style" id="deleteCurrentProject" style="display:none">Delete project</button></div></div>
-<div id="blueprintMeta" class="summary"></div><div id="sceneList" class="scenegrid"></div>
+<div id="blueprintMeta" class="summary"></div><div id="sceneList" class="scenegrid"></div><div class="scene-editor-head"><h3>Scene editor</h3><button class="style" id="addScene" type="button">＋ Add scene</button></div><p class="hint">Edit each scene title, timing and visual direction. Scene timings are proportionally fitted to your sound.</p><div id="sceneEditor" class="scene-editor"></div>
 <p class="hint">This is a production-ready creative brief, not a rendered video. Connect a licensed video-generation API to turn these scenes into an MP4.</p>
 </section>\n<nav class="tabbar" aria-label="Creator dashboard">
 <button class="tab-btn active" data-view="create">✦ Create</button><button class="tab-btn" data-view="projects">▤ My projects</button><button class="tab-btn" data-view="settings">⚙ Settings</button>
@@ -75,6 +75,24 @@ $('styles').addEventListener('click',e=>{const b=e.target.closest('button[data-s
 $('audio').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);$('audioName').textContent='✓ '+f.name;$('audioPlayer').src=audioUrl;$('audioPlayer').style.display='block';});
 $('visual').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(visualUrl)URL.revokeObjectURL(visualUrl);visualUrl=URL.createObjectURL(f);$('visualName').textContent='✓ '+f.name;const url=visualUrl;const node=f.type.startsWith('video/')?Object.assign(document.createElement('video'),{src:url,controls:true,playsInline:true}):Object.assign(document.createElement('img'),{src:url,alt:'Uploaded visual reference'});$('preview').replaceChildren(node);});
 
+let videoScenes=[];
+function scenePrompt(){return videoScenes.map((x,i)=>'Scene '+(i+1)+' ('+x.seconds+'s) — '+x.title+': '+x.description).join(' ');}
+function paintSceneEditor(){
+ const host=$('sceneEditor');host.replaceChildren();
+ videoScenes.forEach((scene,index)=>{
+  const card=document.createElement('article');card.className='scene-edit-card';
+  const top=document.createElement('div');top.className='scene-edit-top';const label=document.createElement('strong');label.textContent='SCENE '+String(index+1).padStart(2,'0');top.append(label);
+  const fields=document.createElement('div');fields.className='scene-edit-fields';
+  const titleWrap=document.createElement('label');titleWrap.textContent='Scene title';const title=document.createElement('input');title.className='field';title.maxLength=70;title.value=scene.title;title.addEventListener('input',()=>{scene.title=title.value;});titleWrap.append(title);
+  const timeWrap=document.createElement('label');timeWrap.textContent='Timing (seconds)';const time=document.createElement('input');time.className='field';time.type='number';time.min='1';time.max='60';time.value=scene.seconds;time.addEventListener('change',()=>{scene.seconds=Math.max(1,Math.min(60,Number(time.value)||1));time.value=scene.seconds;});timeWrap.append(time);fields.append(titleWrap,timeWrap);
+  const descWrap=document.createElement('label');descWrap.textContent='Visual direction';const desc=document.createElement('textarea');desc.className='field';desc.maxLength=500;desc.value=scene.description;desc.addEventListener('input',()=>{scene.description=desc.value;});descWrap.append(desc);
+  card.append(top,fields,descWrap);
+  if(videoScenes.length>1){const remove=document.createElement('button');remove.type='button';remove.textContent='Remove scene';remove.addEventListener('click',()=>{videoScenes.splice(index,1);paintSceneEditor();refreshBlueprintPrompt();});card.append(remove);}
+  host.append(card);
+ });
+}
+function refreshBlueprintPrompt(){const base='Create an original 9:16 short-form video using the supplied authorized audio. Style: '+selectedStyle+'. Creative direction: '+($('prompt').value.trim()||'Follow the mood and energy of the sound.')+' '+scenePrompt()+' Use smooth transitions, original visuals and beat-aware pacing. Do not imitate copyrighted characters or reuse third-party footage.';$('storyboard').dataset.prompt=base;}
+$('addScene').addEventListener('click',()=>{if(videoScenes.length>=8){$('status').textContent='You can add up to 8 scenes.';$('status').classList.add('show');return;}videoScenes.push({title:'New scene',seconds:5,description:'Describe the subject, action, setting, camera movement and mood.'});paintSceneEditor();refreshBlueprintPrompt();});
 function makeBlueprint(){
  const name=$('audio').files[0]?.name||'Your selected sound';
  const brief=$('prompt').value.trim()||'Create an emotionally engaging visual story that follows the energy and mood of the supplied audio.';
@@ -87,11 +105,12 @@ function makeBlueprint(){
   Comedy:[['Set up','Open with an instantly understandable everyday situation.'],['Unexpected twist','Build anticipation, then reveal a playful visual surprise.'],['Punchline','End on a clear reaction shot and a short comedic hold.']]
  };
  const scenes=templates[selectedStyle]||templates.Cinematic;
+ videoScenes=scenes.map((s)=>({title:s[0],description:s[1],seconds:Math.max(1,Math.round((Number($('audioPlayer').duration)||15)/3))}));
  $('blueprintMeta').innerHTML='<b>'+selectedStyle+' · 9:16 vertical</b><span>'+name.replace(/[<>]/g,'')+'</span>';
- $('sceneList').innerHTML=scenes.map((s,i)=>'<article class="scene"><small>SCENE 0'+(i+1)+'</small><strong>'+s[0]+'</strong><p>'+s[1]+'</p></article>').join('');
+ $('sceneList').innerHTML=scenes.map((s,i)=>'<article class="scene"><small>SCENE 0'+(i+1)+'</small><strong>'+s[0]+'</strong><p>'+s[1]+'</p></article>').join('');paintSceneEditor();
  $('storyboard').style.display='block';
  switchView('create');
- const full='Create an original 9:16 short-form video using the supplied authorized audio: '+name+'. Style: '+selectedStyle+'. Creative direction: '+brief+' Scene 1: '+scenes[0][1]+' Scene 2: '+scenes[1][1]+' Scene 3: '+scenes[2][1]+' Keep visuals original, coherent, high quality, and synchronized to the audio beats. Do not imitate copyrighted characters or reuse third-party footage.';
+ const full='Create an original 9:16 short-form video using the supplied authorized audio: '+name+'. Style: '+selectedStyle+'. Creative direction: '+brief+' '+scenePrompt()+' Keep visuals original, coherent, high quality, and synchronized to the audio beats. Do not imitate copyrighted characters or reuse third-party footage.';
  $('copyBlueprint').onclick=async()=>{try{await navigator.clipboard.writeText(full);$('copyBlueprint').textContent='Copied!';}catch(e){$('copyBlueprint').textContent='Select and copy from prompt field';}};
  $('storyboard').dataset.prompt=full;currentProjectId=null;$('saveProject').textContent='Save project';$('deleteCurrentProject').style.display='none';
 }
@@ -248,17 +267,16 @@ async function renderLocalVideo(){
   const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
   const done=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Video recording failed.'));});
-  const prompt=$('prompt').value.trim()||'Your sound. Your story.';const words=prompt.replace(/\s+/g,' ').slice(0,100);
   const palette={Cinematic:['#090b12','#35215f','#42d9d0'],Storytelling:['#10182a','#8a4d36','#f5c67a'],Romantic:['#26152d','#9e557d','#f7c5d8'],Luxury:['#090909','#70552a','#e6d4a4'],Anime:['#11152d','#5439a8','#69e4ff'],Comedy:['#16231e','#4e8c54','#f5db72']};
-  const colors=palette[selectedStyle]||palette.Cinematic;const started=performance.now();
+  const colors=palette[selectedStyle]||palette.Cinematic;const started=performance.now();const timeline=videoScenes.length?videoScenes:[{title:'Your sound',description:$('prompt').value.trim()||'Your sound. Your story.',seconds:5}];const weights=timeline.map(x=>Math.max(1,Number(x.seconds)||1));const totalWeight=weights.reduce((a,b)=>a+b,0);
   const draw=now=>{
-   const t=Math.min((now-started)/1000,duration);const p=t/duration;
+   const t=Math.min((now-started)/1000,duration);const p=t/duration;let cursor=p*totalWeight;let sceneIndex=0;while(sceneIndex<weights.length-1&&cursor>weights[sceneIndex]){cursor-=weights[sceneIndex];sceneIndex++;}const activeScene=timeline[sceneIndex];
    const grad=g.createLinearGradient(0,0,720,1280);grad.addColorStop(0,colors[0]);grad.addColorStop(.55,colors[1]);grad.addColorStop(1,colors[2]);g.fillStyle=grad;g.fillRect(0,0,720,1280);
    renderAnalyser.getByteFrequencyData(renderFrequencyData);const energy=renderFrequencyData.reduce((a,b)=>a+b,0)/renderFrequencyData.length/255;const pulse=1+energy*.11+Math.sin(t*2.1)*.02;g.save();g.translate(360,480);g.scale(pulse,pulse);
    for(let i=0;i<7;i++){g.beginPath();g.arc(0,0,90+i*58+Math.sin(t*1.4+i)*14,0,Math.PI*2);g.strokeStyle='rgba(255,255,255,'+(0.06-i*.004)+')';g.lineWidth=3;g.stroke();}g.restore();
    g.save();g.translate(360,650);for(let i=0;i<48;i++){const v=renderFrequencyData[Math.floor(i/48*renderFrequencyData.length)]/255;const h=12+v*110;g.fillStyle='rgba(255,255,255,'+(.22+v*.72)+')';g.fillRect((i-24)*9, -h/2,5,h);}g.restore();
    g.fillStyle='rgba(255,255,255,.72)';g.font='700 22px Arial';g.textAlign='center';g.fillText(selectedStyle.toUpperCase()+'  /  AI COPY',360,170);
-   g.fillStyle='#ffffff';g.font='800 48px Arial';const chunks=words.match(/.{1,24}(?:\s|$)/g)||[words];chunks.slice(0,4).forEach((line,i)=>g.fillText(line.trim(),360,800+i*64));
+   g.fillStyle='#ffffff';g.font='800 48px Arial';const words=(activeScene.title||'Your sound').slice(0,72);const chunks=words.match(/.{1,24}(?:\s|$)/g)||[words];chunks.slice(0,3).forEach((line,i)=>g.fillText(line.trim(),360,800+i*64));g.font='24px Arial';g.fillStyle='rgba(255,255,255,.82)';const detail=(activeScene.description||'').slice(0,90);const detailLines=detail.match(/.{1,34}(?:\s|$)/g)||[detail];detailLines.slice(0,2).forEach((line,i)=>g.fillText(line.trim(),360,1010+i*34));g.font='20px Arial';g.fillStyle='rgba(255,255,255,.65)';g.fillText('SCENE '+String(sceneIndex+1).padStart(2,'0')+' / '+String(timeline.length).padStart(2,'0'),360,1080);
    g.fillStyle='rgba(255,255,255,.7)';g.font='24px Arial';g.fillText('ORIGINAL SOUND • VISUAL STORY',360,1120);
    g.fillStyle='rgba(255,255,255,.25)';g.fillRect(80,1180,560,8);g.fillStyle='#ffffff';g.fillRect(80,1180,560*p,8);
    if(t<duration&&recorder.state==='recording')raf=requestAnimationFrame(draw);else if(recorder.state==='recording')recorder.stop();
