@@ -66,8 +66,8 @@
 </div><div id="sceneList" class="scenegrid"></div><div class="scene-editor-head"><h3>Scene editor</h3><button class="style" id="addScene" type="button">＋ Add scene</button></div><p class="hint">Edit each scene title, timing and visual direction. Scene timings are proportionally fitted to your sound.</p><div id="sceneEditor" class="scene-editor"></div>
 <div class="media-library" style="margin-top:20px;border-top:1px solid var(--line);padding-top:18px">
  <div class="scene-editor-head" style="margin-top:0"><h3>Visual media library</h3><span class="pill" id="mediaCount">0 assets</span></div>
- <p class="hint">Upload several photos or short video clips, then assign one to each scene. Files stay on this device/browser for now.</p>
- <label class="drop" for="mediaFiles"><span class="uploadicon">▧</span><strong>Add photos and video clips</strong><small>Multiple files · JPG, PNG, WEBP, MP4, WEBM</small><input id="mediaFiles" type="file" accept="image/*,video/mp4,video/webm" multiple></label>
+ <p class="hint">Upload several photos or short video clips, then assign one to each scene. Files are imported into this browser for editing; they are not uploaded to cloud storage yet.</p>
+ <label class="drop" for="mediaFiles"><span class="uploadicon">▧</span><strong>Add photos and video clips</strong><small>Multiple files · JPG, PNG, WEBP, MP4, WEBM, MOV (up to 250 MB each)</small><input id="mediaFiles" type="file" accept="image/*,video/mp4,video/webm" multiple></label>
  <div id="mediaGrid" class="media-grid"></div>
 </div>
 <div class="scene-editor-head"><h3>Captions & export</h3></div>
@@ -117,13 +117,32 @@ function paintMediaLibrary(){
   card.append(node,name,remove);grid.append(card);
  });
 }
+function detectMediaType(file){
+ const mime=(file.type||'').toLowerCase();
+ if(mime.startsWith('image/'))return mime;
+ if(mime.startsWith('video/'))return mime;
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ const videoExt={mp4:'video/mp4',m4v:'video/x-m4v',webm:'video/webm',mov:'video/quicktime',3gp:'video/3gpp',3gpp:'video/3gpp'};
+ return videoExt[ext]||'';
+}
 $('mediaFiles').addEventListener('change',e=>{
- const files=Array.from(e.target.files||[]);files.forEach(file=>{
-  if(!file.type.startsWith('image/')&&!['video/mp4','video/webm'].includes(file.type))return;
-  if(mediaItems.length>=30)return;
-  mediaItems.push({id:'asset-'+Date.now()+'-'+Math.random().toString(36).slice(2),name:file.name,type:file.type,url:URL.createObjectURL(file)});
+ const files=Array.from(e.target.files||[]);let added=0,skipped=[],tooLarge=[];
+ files.forEach(file=>{
+  const type=detectMediaType(file);
+  if(!type.startsWith('image/')&&!type.startsWith('video/')){skipped.push(file.name+' (unsupported format)');return;}
+  if(type.startsWith('video/')&&!['video/mp4','video/webm','video/quicktime','video/x-m4v','video/3gpp'].includes(type)){skipped.push(file.name+' (video format may not play in this browser)');return;}
+  if(file.size>250*1024*1024){tooLarge.push(file.name);return;}
+  if(mediaItems.length>=30){skipped.push(file.name+' (30-file library limit)');return;}
+  mediaItems.push({id:'asset-'+Date.now()+'-'+Math.random().toString(36).slice(2),name:file.name,type,url:URL.createObjectURL(file),size:file.size});
+  added++;
  });
- e.target.value='';paintMediaLibrary();paintSceneEditor();
+ e.target.value='';paintMediaLibrary();paintSceneEditor();refreshBlueprintPrompt();
+ const notes=[];
+ if(added)notes.push(added+' file'+(added===1?'':'s')+' added to this browser.');
+ if(skipped.length)notes.push('Skipped: '+skipped.join(', '));
+ if(tooLarge.length)notes.push('Over 250 MB: '+tooLarge.join(', '));
+ if(!added&&!notes.length)notes.push('No supported files were selected.');
+ $('status').textContent=notes.join(' ');$('status').classList.add('show');
 });
 function getSceneAsset(scene){return mediaItems.find(asset=>asset.id===scene.assetId)||null;}
 
