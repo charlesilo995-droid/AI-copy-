@@ -228,6 +228,7 @@ $('forgotPassword').addEventListener('click',async()=>{
  try{const r=await fetch('/api/auth/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not request reset.');$('authMessage').textContent=d.message||'If the account exists, a reset link will be sent.';}
  catch(e){$('authMessage').textContent=e.message||'Try again later.';}
 });
+let renderAudioContext=null;let renderAudioSource=null;let renderAnalyser=null;let renderFrequencyData=null;
 async function renderLocalVideo(){
  const audio=$('audioPlayer');const file=$('audio').files[0];
  if(!file||!audio.src){$('status').textContent='Add an audio file before rendering.';$('status').classList.add('show');return;}
@@ -238,8 +239,8 @@ async function renderLocalVideo(){
   if(!duration||duration<0.5)throw new Error('The audio file could not be read. Play it once, then try again.');
   const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const g=canvas.getContext('2d');
   const videoStream=canvas.captureStream(30);
-  ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const source=ctx.createMediaElementSource(audio);const dest=ctx.createMediaStreamDestination();source.connect(dest);source.connect(ctx.destination);
+  if(!renderAudioContext){renderAudioContext=new (window.AudioContext||window.webkitAudioContext)();renderAudioSource=renderAudioContext.createMediaElementSource(audio);renderAnalyser=renderAudioContext.createAnalyser();renderAnalyser.fftSize=256;renderFrequencyData=new Uint8Array(renderAnalyser.frequencyBinCount);renderAudioSource.connect(renderAnalyser);renderAnalyser.connect(renderAudioContext.destination);}
+  ctx=renderAudioContext;const dest=ctx.createMediaStreamDestination();renderAudioSource.connect(dest);
   const tracks=[...videoStream.getVideoTracks(),...dest.stream.getAudioTracks()];
   const stream=new MediaStream(tracks);
   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
@@ -253,8 +254,9 @@ async function renderLocalVideo(){
   const draw=now=>{
    const t=Math.min((now-started)/1000,duration);const p=t/duration;
    const grad=g.createLinearGradient(0,0,720,1280);grad.addColorStop(0,colors[0]);grad.addColorStop(.55,colors[1]);grad.addColorStop(1,colors[2]);g.fillStyle=grad;g.fillRect(0,0,720,1280);
-   const pulse=1+Math.sin(t*2.1)*.035;g.save();g.translate(360,480);g.scale(pulse,pulse);
+   renderAnalyser.getByteFrequencyData(renderFrequencyData);const energy=renderFrequencyData.reduce((a,b)=>a+b,0)/renderFrequencyData.length/255;const pulse=1+energy*.11+Math.sin(t*2.1)*.02;g.save();g.translate(360,480);g.scale(pulse,pulse);
    for(let i=0;i<7;i++){g.beginPath();g.arc(0,0,90+i*58+Math.sin(t*1.4+i)*14,0,Math.PI*2);g.strokeStyle='rgba(255,255,255,'+(0.06-i*.004)+')';g.lineWidth=3;g.stroke();}g.restore();
+   g.save();g.translate(360,650);for(let i=0;i<48;i++){const v=renderFrequencyData[Math.floor(i/48*renderFrequencyData.length)]/255;const h=12+v*110;g.fillStyle='rgba(255,255,255,'+(.22+v*.72)+')';g.fillRect((i-24)*9, -h/2,5,h);}g.restore();
    g.fillStyle='rgba(255,255,255,.72)';g.font='700 22px Arial';g.textAlign='center';g.fillText(selectedStyle.toUpperCase()+'  /  AI COPY',360,170);
    g.fillStyle='#ffffff';g.font='800 48px Arial';const chunks=words.match(/.{1,24}(?:\s|$)/g)||[words];chunks.slice(0,4).forEach((line,i)=>g.fillText(line.trim(),360,800+i*64));
    g.fillStyle='rgba(255,255,255,.7)';g.font='24px Arial';g.fillText('ORIGINAL SOUND • VISUAL STORY',360,1120);
@@ -270,7 +272,7 @@ async function renderLocalVideo(){
   $('status').textContent='Your video is ready and downloading. This beta render uses animated original graphics and your audio; AI-generated scene footage and MP4 export are the next upgrade.';$('status').classList.add('show');
   setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(e){cancelAnimationFrame(raf);$('status').textContent=e.message||'Could not render video.';$('status').classList.add('show');}
- finally{button.disabled=false;button.textContent='Render video beta';if(ctx)await ctx.close().catch(()=>{});}
+ finally{button.disabled=false;button.textContent='Render video beta';}
 }
 $('renderVideo').addEventListener('click',renderLocalVideo);
 async function handleAccountLink(){
