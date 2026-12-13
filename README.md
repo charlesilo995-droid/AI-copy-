@@ -1,0 +1,37 @@
+# AI Copy
+
+AI Copy is a mobile-first creator studio prototype for turning authorized audio into an original short-form video concept.
+
+## Current prototype
+
+- Responsive dark creator dashboard
+- Local audio file selection and playback preview
+- Visual style selection
+- Creative prompt input
+- Optional image/video reference preview
+- Export target guidance for TikTok, Instagram Reels, YouTube Shorts and Facebook Reels
+- Clear placeholder explaining that AI rendering and social publishing integrations are not connected yet
+
+**Important:** The current version is a front-end prototype. It does not yet generate AI videos, upload media to a server, or publish to social accounts. Do not treat the Generate button as a completed rendering service.
+
+## Deploy on Cloudflare Pages
+
+1. Open Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git.
+2. Select the `charlesilo995-droid/AI-copy-` GitHub repository.
+3. Choose the `main` branch.
+4. Framework preset: **None**.
+5. Build command: leave blank.
+6. Build output directory: `/`.
+7. Save and deploy.
+
+Every push to `main` can then trigger a new Pages deployment.
+
+## Next engineering milestones
+
+1. Add authenticated user accounts and a database for projects and generation jobs.
+2. Add private object storage for user audio and reference media.
+3. Connect a licensed AI video-generation provider through server-side Cloudflare Workers.
+4. Add job status, retries, usage limits and secure billing before enabling paid generation.
+5. Add official, authorized social publishing integrations where each platform supports them.
+
+Never put provider API keys in browser code or commit them to GitHub. Store secrets in Cloudflare environment variables/secrets.
