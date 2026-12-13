@@ -2,7 +2,7 @@
 
 AI Copy is a mobile-first creator studio prototype for turning authorized audio into an original short-form video concept.
 
-## Current prototype
+## Live Cloudflare Pages site\n\nhttps://ai-copy-studio-f19.pages.dev\n\nThe project is connected to the `main` branch. Each push triggers a deployment.\n\n## Current prototype
 
 - Responsive dark creator dashboard
 - Local audio file selection and playback preview
@@ -10,7 +10,7 @@ AI Copy is a mobile-first creator studio prototype for turning authorized audio 
 - Creative prompt input
 - Optional image/video reference preview
 - Export target guidance for TikTok, Instagram Reels, YouTube Shorts and Facebook Reels
-- Clear placeholder explaining that AI rendering and social publishing integrations are not connected yet
+- Three-scene storyboard builder for each selected creative style\n- Copyable production prompt for a future video-generation provider\n- Clear notice that AI rendering and social publishing integrations are not connected yet
 
 **Important:** The current version is a front-end prototype. It does not yet generate AI videos, upload media to a server, or publish to social accounts. Do not treat the Generate button as a completed rendering service.
 
