@@ -64,9 +64,9 @@
 <div class="settings-grid">
 <div class="setting-tile"><strong>Account email</strong><span id="settingsEmail" class="sub">Not signed in</span></div>
 <div class="setting-tile"><strong>Account status</strong><span id="settingsStatus" class="sub">Sign in to manage your account.</span></div>
-<div class="setting-tile"><strong>Security</strong><span class="sub">Passwords are hashed on the server. Email verification and password recovery are not connected yet.</span></div>
+<div class="setting-tile"><strong>Security</strong><span class="sub">Passwords are hashed on the server. Email verification and password recovery are implemented; outgoing email needs a verified sender and Resend API key.</span></div>
 <div class="setting-tile"><strong>Media & generation</strong><span class="sub">Media stays in this browser session. Cloud storage and AI video rendering are not connected yet.</span></div>
-</div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px"><button class="accountbtn" id="settingsAccountAction">Sign in / Create account</button><button class="style" id="settingsLogout" style="display:none">Sign out</button></div></section>
+</div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px"><button class="accountbtn" id="settingsAccountAction">Sign in / Create account</button><button class="style" id="resendVerification" style="display:none">Resend verification email</button><button class="style" id="settingsLogout" style="display:none">Sign out</button></div></section>
 <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="AI Copy account"><div class="authbox"><button class="closemodal" id="closeAuth" aria-label="Close">×</button><h2 id="authTitle">Your AI Copy account</h2><p class="sub" id="authSub">Sign in to save your video projects.</p><div class="authrow"><button class="style active" id="loginTab">Sign in</button><button class="style" id="registerTab">Create account</button></div><label class="sub" for="authEmail">Email address</label><input class="field" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label class="sub" for="authPassword">Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="At least 10 characters"><button class="generate" id="authSubmit">Sign in</button><button class="style" id="forgotPassword" type="button" style="width:100%;margin-top:8px">Forgot password?</button><p class="authmessage" id="authMessage" role="status"></p><div id="signedInPanel" style="display:none"><p id="signedInEmail" class="sub"></p><button class="style" id="logoutBtn">Sign out</button></div></div></div><footer class="footer">AI COPY · Create responsibly. Publish everywhere.</footer>
 </div>
 <script>
@@ -107,6 +107,7 @@ function setAuth(user){
  $('settingsStatus').textContent=user?'Signed in · '+(user.emailVerified?'Email verified':'Email not verified'):'Sign in to manage your account.';
  $('settingsAccountAction').textContent=user?'Account details':'Sign in / Create account';
  $('settingsLogout').style.display=user?'inline-block':'none';
+ $('resendVerification').style.display=user&&!user.emailVerified?'inline-block':'none';
  $('accountBtn').textContent=user?'My account':'Sign in';
  $('authTitle').textContent=user?'Account':'Your AI Copy account';
  $('authSub').textContent=user?'You are signed in.':'Sign in to save your video projects.';
@@ -201,6 +202,7 @@ function switchView(view){
 document.querySelectorAll('.tab-btn[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
 $('settingsAccountAction').addEventListener('click',showAuth);
 $('settingsLogout').addEventListener('click',()=>$('logoutBtn').click());
+$('resendVerification').addEventListener('click',async()=>{const b=$('resendVerification');b.disabled=true;b.textContent='Sending…';try{const r=await fetch('/api/auth/resend-verification',{method:'POST'});const d=await r.json();$('settingsStatus').textContent=d.message||d.error||'Request completed.';}catch{$('settingsStatus').textContent='Could not send verification email.';}finally{b.disabled=false;b.textContent='Resend verification email';}});
 
 async function checkSession(){
  try{const r=await fetch('/api/auth/me');const d=await r.json();if(r.ok&&d.user){setAuth(d.user);loadProjects();}}
